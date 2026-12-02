@@ -1,6 +1,6 @@
 # HappyWan API (Happy-Wan API) MCP Server
 
-> **HappyWan API (also written Happy-Wan API or Happy Wan API) is available now on MuAPI** through its two live model families, **Wan 3.0** and **HappyHorse 1.1**. Get a key at [muapi.ai/access-keys](https://muapi.ai/access-keys); see the [HappyWan API page](https://muapi.ai/happywan) and the [MuAPI MCP docs](https://muapi.ai/docs/mcp).
+> **HappyWan API (also written Happy-Wan API or Happy Wan API) is available now on MuAPI** through its two live model families, **Wan 3.0** and **HappyHorse 1.1**, in text-to-video, image-to-video and reference-to-video modes. Get a key at [muapi.ai/access-keys](https://muapi.ai/access-keys); see the [HappyWan API page](https://muapi.ai/happywan) and the [MuAPI MCP docs](https://muapi.ai/docs/mcp).
 
 [![Powered by MuAPI](https://img.shields.io/badge/Powered%20by-MuAPI-6366f1?style=flat-square)](https://muapi.ai)
 [![MCP compatible](https://img.shields.io/badge/MCP-compatible-green?style=flat-square)](https://modelcontextprotocol.io)
@@ -10,9 +10,9 @@ A focused MCP server for Wan 3.0 and HappyHorse 1.1 video workflows through MuAP
 
 ## Related Projects
 
-- [HappyWan API (Happy-Wan API) on MuAPI](https://muapi.ai/happywan) — Wan 3.0 and HappyHorse 1.1 video.
+- [HappyWan API (Happy-Wan API) on MuAPI](https://muapi.ai/happywan) — Wan 3.0 and HappyHorse 1.1 text, image and reference to video.
 - [HappyWan Spicy API](https://muapi.ai/happywan-spicy) — high-intensity Wan 3.0 Spicy tier.
-- [HappyWan-API](https://github.com/Anil-matcha/HappyWan-API) — Python client and cURL examples.
+- [HappyWan-API](https://github.com/Anil-matcha/HappyWan-API) — Python client and cURL examples for text, image and reference to video.
 - [happywan-comfyui](https://github.com/Anil-matcha/happywan-comfyui) — HappyWan-API ComfyUI nodes.
 - [n8n-nodes-happywan](https://github.com/Anil-matcha/n8n-nodes-happywan) — HappyWan n8n node.
 
