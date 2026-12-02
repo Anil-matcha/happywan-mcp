@@ -3,7 +3,7 @@
 ## Overview
 
 - **Name:** HappyWan API MCP Server
-- **Tagline:** Generate and edit Wan 3.0 and HappyHorse 1.1 videos from any MCP-compatible assistant
+- **Tagline:** Generate and edit HappyWan, Wan 3.0 and HappyHorse 1.1 videos from any MCP-compatible assistant
 - **Homepage:** https://muapi.ai
 - **Repository:** https://github.com/Anil-matcha/happywan-mcp
 - **License:** MIT
@@ -11,7 +11,7 @@
 
 ## Description
 
-Exposes Wan 3.0 and HappyHorse 1.1 text-to-video, image-to-video, reference-to-video, HappyHorse video editing, and result retrieval through MuAPI. Includes stdio MCP transport and an HTTP bridge with discovery, asynchronous tasks, prediction polling, and SSE status streaming.
+Exposes HappyWan (up to 50 references, 45-second clips), Wan 3.0 and HappyHorse 1.1 text-to-video, image-to-video, reference-to-video, HappyHorse video editing, and result retrieval through MuAPI. Includes stdio MCP transport and an HTTP bridge with discovery, asynchronous tasks, prediction polling, and SSE status streaming.
 
 ## Setup
 

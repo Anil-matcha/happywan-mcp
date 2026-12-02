@@ -9,6 +9,9 @@ class HappyWanCatalogTests(unittest.TestCase):
         self.assertEqual(
             names,
             {
+                "happywan_text_to_video",
+                "happywan_image_to_video",
+                "happywan_reference_to_video",
                 "wan3_text_to_video",
                 "wan3_image_to_video",
                 "wan3_reference_to_video",
@@ -19,6 +22,23 @@ class HappyWanCatalogTests(unittest.TestCase):
                 "happywan_get_result",
             },
         )
+
+    def test_happywan_routes_and_limits(self):
+        endpoint, payload = build_request(
+            "happywan_reference_to_video",
+            {"prompt": "scene", "images_list": [f"https://img.test/{i}.jpg" for i in range(50)], "duration": 45},
+        )
+        self.assertEqual(endpoint, "happywan-reference-to-video")
+        self.assertEqual(len(payload["images_list"]), 50)
+        with self.assertRaises(ValueError):
+            build_request(
+                "happywan_reference_to_video",
+                {"prompt": "scene", "images_list": [f"https://img.test/{i}.jpg" for i in range(51)]},
+            )
+        with self.assertRaises(ValueError):
+            build_request("happywan_text_to_video", {"prompt": "x", "duration": 46})
+        endpoint, _ = build_request("happywan_text_to_video", {"prompt": "x", "duration": 45})
+        self.assertEqual(endpoint, "happywan-text-to-video")
 
     def test_wan_text_to_video_maps_route_and_preserves_options(self):
         endpoint, payload = build_request(

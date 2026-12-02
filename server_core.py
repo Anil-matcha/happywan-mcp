@@ -1,4 +1,4 @@
-"""HappyWan API MCP catalog and MuAPI client for Wan 3.0 / HappyHorse 1.1."""
+"""HappyWan API MCP catalog and MuAPI client for HappyWan, Wan 3.0 and HappyHorse 1.1."""
 
 from __future__ import annotations
 
@@ -24,6 +24,10 @@ WAN_RESOLUTIONS = ["480p", "720p", "1080p"]
 WAN_ASPECT_RATIOS = ["adaptive", "16:9", "9:16", "1:1", "4:3", "3:4"]
 HORSE_RESOLUTIONS = ["720p", "1080p"]
 HORSE_ASPECT_RATIOS = ["16:9", "9:16", "1:1", "4:3", "3:4"]
+HAPPYWAN_RESOLUTIONS = ["720p", "1080p"]
+HAPPYWAN_ASPECT_RATIOS = ["16:9", "9:16", "1:1", "4:3", "3:4"]
+HAPPYWAN_MAX_REFERENCES = 50
+HAPPYWAN_MAX_DURATION = 45
 
 
 def _string_schema(description: str, *, uri: bool = False) -> dict[str, Any]:
@@ -113,6 +117,35 @@ def _horse_properties() -> dict[str, Any]:
     }
 
 
+def _happywan_properties() -> dict[str, Any]:
+    return {
+        "resolution": _enum_schema("Output resolution.", HAPPYWAN_RESOLUTIONS, "720p"),
+        "aspect_ratio": _enum_schema("Output frame aspect ratio.", HAPPYWAN_ASPECT_RATIOS, "16:9"),
+        "duration": _duration_schema(minimum=2, maximum=HAPPYWAN_MAX_DURATION),
+        "enable_audio": {"type": "boolean", "description": "Generate an audio track.", "default": True},
+        "seed": {
+            "type": "integer",
+            "description": "Random seed. Use -1 for a random seed.",
+            "default": -1,
+            "minimum": -1,
+        },
+    }
+
+
+_happywan_t2v = {
+    "prompt": _string_schema("Describe the video to generate (clips up to 45 seconds)."),
+    **_happywan_properties(),
+}
+_happywan_i2v = {
+    "prompt": _string_schema("Optional motion description for the source image."),
+    "images_list": _url_list_schema("The single source image URL to animate.", 1, minimum=1),
+    **_happywan_properties(),
+}
+_happywan_r2v = {
+    "prompt": _string_schema("Describe the video and how to use the references."),
+    "images_list": _url_list_schema("One to fifty reference URLs.", HAPPYWAN_MAX_REFERENCES, minimum=1),
+    **_happywan_properties(),
+}
 _wan_t2v = {
     "prompt": _string_schema("Describe the video to generate."),
     **_wan_properties(),
@@ -155,6 +188,19 @@ _horse_edit = {
 }
 
 TOOLS: list[dict[str, Any]] = [
+    _tool("happywan_text_to_video", "Generate a HappyWan video (up to 45 seconds) from a text prompt.", _happywan_t2v, ["prompt"]),
+    _tool(
+        "happywan_image_to_video",
+        "Animate one source image with HappyWan (up to 45 seconds). Supply the image in images_list.",
+        _happywan_i2v,
+        ["images_list"],
+    ),
+    _tool(
+        "happywan_reference_to_video",
+        "Generate a HappyWan video (up to 45 seconds) guided by up to 50 references.",
+        _happywan_r2v,
+        ["prompt", "images_list"],
+    ),
     _tool("wan3_text_to_video", "Generate a Wan 3.0 video from a text prompt.", _wan_t2v, ["prompt"]),
     _tool("wan3_image_to_video", "Animate a starting image with Wan 3.0.", _wan_i2v, ["prompt", "image_url"]),
     _tool(
@@ -189,7 +235,7 @@ TOOLS: list[dict[str, Any]] = [
     ),
     _tool(
         "happywan_get_result",
-        "Get the current status and output for a submitted Wan 3.0 or HappyHorse 1.1 request. "
+        "Get the current status and output for a submitted HappyWan, Wan 3.0 or HappyHorse 1.1 request. "
         "Call again with the same request_id while status is queued or processing. Set wait_until_done "
         "to true to poll until the task reaches a terminal status.",
         {
@@ -215,6 +261,9 @@ def _endpoint(env_name: str, default: str) -> str:
 
 
 ROUTES: dict[str, Route] = {
+    "happywan_text_to_video": Route(_endpoint("HAPPYWAN_T2V_ENDPOINT", "happywan-text-to-video")),
+    "happywan_image_to_video": Route(_endpoint("HAPPYWAN_I2V_ENDPOINT", "happywan-image-to-video")),
+    "happywan_reference_to_video": Route(_endpoint("HAPPYWAN_R2V_ENDPOINT", "happywan-reference-to-video")),
     "wan3_text_to_video": Route(_endpoint("WAN3_T2V_ENDPOINT", "wan3.0-text-to-video")),
     "wan3_image_to_video": Route(_endpoint("WAN3_I2V_ENDPOINT", "wan3.0-image-to-video")),
     "wan3_reference_to_video": Route(_endpoint("WAN3_R2V_ENDPOINT", "wan3.0-reference-to-video")),

@@ -1,6 +1,6 @@
 {
   "name": "happywan",
-  "description": "Generate and edit Wan 3.0 and HappyHorse 1.1 videos through MuAPI from Cursor and other MCP clients.",
+  "description": "Generate and edit HappyWan, Wan 3.0 and HappyHorse 1.1 videos through MuAPI from Cursor and other MCP clients.",
   "version": "1.0.0",
   "author": {
     "name": "MuAPI",
