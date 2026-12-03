@@ -1,6 +1,6 @@
-# HappyWan API (Happy-Wan API) MCP Server
+# HappyWan 1.0 API (Happy-Wan 1.0 API) MCP Server
 
-> **HappyWan API (also written Happy-Wan API or Happy Wan API) is available now on MuAPI** with dedicated **HappyWan** text-to-video, image-to-video and reference-to-video endpoints (**up to 50 references, clips up to 45 seconds**), alongside the **Wan 3.0** and **HappyHorse 1.1** model families it builds on. Get a key at [muapi.ai/access-keys](https://muapi.ai/access-keys); see the [HappyWan API page](https://muapi.ai/happywan) and the [MuAPI MCP docs](https://muapi.ai/docs/mcp).
+> **HappyWan 1.0 API (also written Happy-Wan 1.0 API, HappyWan API or Happy Wan 1.0 API) is available now on MuAPI** with dedicated **HappyWan** text-to-video, image-to-video and reference-to-video endpoints (**up to 50 references, clips up to 45 seconds**), alongside the **Wan 3.0** and **HappyHorse 1.1** model families it builds on. Get a key at [muapi.ai/access-keys](https://muapi.ai/access-keys); see the [HappyWan API page](https://muapi.ai/happywan) and the [MuAPI MCP docs](https://muapi.ai/docs/mcp).
 
 [![Powered by MuAPI](https://img.shields.io/badge/Powered%20by-MuAPI-6366f1?style=flat-square)](https://muapi.ai)
 [![MCP compatible](https://img.shields.io/badge/MCP-compatible-green?style=flat-square)](https://modelcontextprotocol.io)
@@ -10,7 +10,7 @@ A focused MCP server for HappyWan, Wan 3.0 and HappyHorse 1.1 video workflows th
 
 ## Related Projects
 
-- [HappyWan API (Happy-Wan API) on MuAPI](https://muapi.ai/happywan) — HappyWan (up to 50 references, 45-second clips), Wan 3.0 and HappyHorse 1.1 text, image and reference to video.
+- [HappyWan 1.0 API (Happy-Wan 1.0 API) on MuAPI](https://muapi.ai/happywan) — HappyWan (up to 50 references, 45-second clips), Wan 3.0 and HappyHorse 1.1 text, image and reference to video.
 - [HappyWan Spicy API](https://muapi.ai/happywan-spicy) — high-intensity Wan 3.0 Spicy tier.
 - [HappyWan-API](https://github.com/Anil-matcha/HappyWan-API) — Python client and cURL examples for text, image and reference to video.
 - [happywan-comfyui](https://github.com/Anil-matcha/happywan-comfyui) — HappyWan-API ComfyUI nodes.
@@ -131,3 +131,5 @@ The routes are the same MuAPI submit-and-poll flow as the standard endpoints; on
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+<sub>Keywords: HappyWan 1.0 API, Happy-Wan 1.0 API, Happy Wan 1.0 API, HappyWan 1.0, Happy-Wan 1.0, HappyWan API, Happy-Wan API.</sub>
