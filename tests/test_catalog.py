@@ -9,9 +9,11 @@ class HappyWanCatalogTests(unittest.TestCase):
         self.assertEqual(
             names,
             {
-                "happywan_text_to_video",
-                "happywan_image_to_video",
-                "happywan_reference_to_video",
+                *{
+                    f"happywan_{tier}{mode}"
+                    for tier in ("", "prime_")
+                    for mode in ("text_to_video", "image_to_video", "reference_to_video", "video_edit", "extend")
+                },
                 "wan3_text_to_video",
                 "wan3_image_to_video",
                 "wan3_reference_to_video",
@@ -23,22 +25,69 @@ class HappyWanCatalogTests(unittest.TestCase):
             },
         )
 
-    def test_happywan_routes_and_limits(self):
+    def test_happywan_routes_for_both_tiers(self):
+        for tier, slug in (("", "happywan"), ("prime_", "happywan-prime")):
+            for mode, suffix, args in (
+                ("text_to_video", "text-to-video", {"prompt": "x"}),
+                ("image_to_video", "image-to-video", {"image_url": "https://a.test/i.jpg"}),
+                ("reference_to_video", "reference-to-video", {"prompt": "x", "images_list": ["https://a.test/i.jpg"]}),
+                ("video_edit", "video-edit", {"prompt": "x", "video_url": "https://a.test/v.mp4"}),
+                ("extend", "extend", {"video_url": "https://a.test/v.mp4"}),
+            ):
+                endpoint, payload = build_request(f"happywan_{tier}{mode}", args)
+                self.assertEqual(endpoint, f"{slug}-{suffix}")
+                self.assertEqual(payload, args)
+
+    def test_happywan_duration_and_resolution(self):
         endpoint, payload = build_request(
+            "happywan_text_to_video", {"prompt": "x", "duration": 45, "resolution": "480p", "audio": False}
+        )
+        self.assertEqual(endpoint, "happywan-text-to-video")
+        self.assertFalse(payload["audio"])
+        build_request("happywan_text_to_video", {"prompt": "x", "duration": -1})
+        build_request("happywan_extend", {"video_url": "https://a.test/v.mp4", "duration": -1})
+        for bad in (46, 1, 0, -2):
+            with self.assertRaises(ValueError):
+                build_request("happywan_text_to_video", {"prompt": "x", "duration": bad})
+        with self.assertRaises(ValueError):
+            build_request("happywan_text_to_video", {"prompt": "x", "aspect_ratio": "5:4"})
+        build_request("happywan_text_to_video", {"prompt": "x", "aspect_ratio": "21:9"})
+
+    def test_happywan_image_to_video_uses_image_url_not_images_list(self):
+        _, payload = build_request(
+            "happywan_image_to_video",
+            {"image_url": "https://a.test/f.jpg", "last_image": "https://a.test/l.jpg"},
+        )
+        self.assertEqual(payload["last_image"], "https://a.test/l.jpg")
+        with self.assertRaises(ValueError):
+            build_request("happywan_image_to_video", {"images_list": ["https://a.test/f.jpg"]})
+        with self.assertRaises(ValueError):
+            build_request("happywan_image_to_video", {"image_url": "https://a.test/f.jpg", "aspect_ratio": "bad"})
+
+    def test_happywan_reference_limits(self):
+        endpoint, _ = build_request(
             "happywan_reference_to_video",
-            {"prompt": "scene", "images_list": [f"https://img.test/{i}.jpg" for i in range(50)], "duration": 45},
+            {
+                "prompt": "Image1 meets Video1 with Audio1",
+                "images_list": ["https://a.test/i.jpg"] * 10,
+                "videos_list": ["https://a.test/v.mp4"] * 5,
+                "audios_list": ["https://a.test/a.mp3"] * 5,
+            },
         )
         self.assertEqual(endpoint, "happywan-reference-to-video")
-        self.assertEqual(len(payload["images_list"]), 50)
+        for key, n in (("images_list", 11), ("videos_list", 6), ("audios_list", 6)):
+            with self.assertRaises(ValueError):
+                build_request("happywan_reference_to_video", {"prompt": "x", key: ["https://a.test/m"] * n})
         with self.assertRaises(ValueError):
-            build_request(
-                "happywan_reference_to_video",
-                {"prompt": "scene", "images_list": [f"https://img.test/{i}.jpg" for i in range(51)]},
-            )
+            build_request("happywan_reference_to_video", {"prompt": "x"})
+
+    def test_happywan_edit_and_extend_inputs(self):
         with self.assertRaises(ValueError):
-            build_request("happywan_text_to_video", {"prompt": "x", "duration": 46})
-        endpoint, _ = build_request("happywan_text_to_video", {"prompt": "x", "duration": 45})
-        self.assertEqual(endpoint, "happywan-text-to-video")
+            build_request("happywan_video_edit", {"prompt": "x"})
+        with self.assertRaises(ValueError):
+            build_request("happywan_video_edit", {"prompt": "x", "video_url": "https://a.test/v.mp4", "duration": 5})
+        with self.assertRaises(ValueError):
+            build_request("happywan_prime_extend", {"prompt": "x"})
 
     def test_wan_text_to_video_maps_route_and_preserves_options(self):
         endpoint, payload = build_request(

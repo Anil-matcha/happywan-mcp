@@ -78,9 +78,6 @@ def _tool_name(tool: str | None, model: str | None) -> str:
         raise HTTPException(status_code=400, detail="tool is required")
     endpoint_aliases = {route.endpoint: name for name, route in ROUTES.items()}
     aliases = {
-        "happywan-text-to-video": "happywan_text_to_video",
-        "happywan-image-to-video": "happywan_image_to_video",
-        "happywan-reference-to-video": "happywan_reference_to_video",
         "wan3.0-text-to-video": "wan3_text_to_video",
         "wan3.0-image-to-video": "wan3_image_to_video",
         "wan3.0-reference-to-video": "wan3_reference_to_video",

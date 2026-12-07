@@ -24,10 +24,13 @@ WAN_RESOLUTIONS = ["480p", "720p", "1080p"]
 WAN_ASPECT_RATIOS = ["adaptive", "16:9", "9:16", "1:1", "4:3", "3:4"]
 HORSE_RESOLUTIONS = ["720p", "1080p"]
 HORSE_ASPECT_RATIOS = ["16:9", "9:16", "1:1", "4:3", "3:4"]
-HAPPYWAN_RESOLUTIONS = ["720p", "1080p"]
-HAPPYWAN_ASPECT_RATIOS = ["16:9", "9:16", "1:1", "4:3", "3:4"]
-HAPPYWAN_MAX_REFERENCES = 50
+HAPPYWAN_RESOLUTIONS = ["480p", "720p", "1080p"]
+HAPPYWAN_ASPECT_RATIOS = ["adaptive", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"]
+HAPPYWAN_MIN_DURATION = 2
 HAPPYWAN_MAX_DURATION = 45
+HAPPYWAN_MAX_REFERENCE_IMAGES = 10
+HAPPYWAN_MAX_REFERENCE_VIDEOS = 5
+HAPPYWAN_MAX_REFERENCE_AUDIOS = 5
 
 
 def _string_schema(description: str, *, uri: bool = False) -> dict[str, Any]:
@@ -117,35 +120,107 @@ def _horse_properties() -> dict[str, Any]:
     }
 
 
-def _happywan_properties() -> dict[str, Any]:
-    return {
+def _happywan_common(*, aspect_default: str | None = "16:9", duration: bool = True, duration_default: int = 5) -> dict[str, Any]:
+    props: dict[str, Any] = {
         "resolution": _enum_schema("Output resolution.", HAPPYWAN_RESOLUTIONS, "720p"),
-        "aspect_ratio": _enum_schema("Output frame aspect ratio.", HAPPYWAN_ASPECT_RATIOS, "16:9"),
-        "duration": _duration_schema(minimum=2, maximum=HAPPYWAN_MAX_DURATION),
-        "enable_audio": {"type": "boolean", "description": "Generate an audio track.", "default": True},
-        "seed": {
+    }
+    if aspect_default is not None:
+        props["aspect_ratio"] = _enum_schema("Output frame aspect ratio.", HAPPYWAN_ASPECT_RATIOS, aspect_default)
+    if duration:
+        props["duration"] = {
             "type": "integer",
-            "description": "Random seed. Use -1 for a random seed.",
-            "default": -1,
+            "description": (
+                f"Billed output duration in whole seconds ({HAPPYWAN_MIN_DURATION}-{HAPPYWAN_MAX_DURATION}), "
+                "or -1 to let the model choose."
+            ),
+            "default": duration_default,
             "minimum": -1,
+            "maximum": HAPPYWAN_MAX_DURATION,
+        }
+    props["audio"] = {"type": "boolean", "description": "Generate an audio track (free).", "default": True}
+    return props
+
+
+def _happywan_schemas() -> dict[str, dict[str, Any]]:
+    return {
+        "text_to_video": {
+            "prompt": _string_schema("Describe the video to generate."),
+            **_happywan_common(aspect_default="16:9"),
+        },
+        "image_to_video": {
+            "image_url": _string_schema("Public URL of the first frame image.", uri=True),
+            "last_image": _string_schema("Optional public URL of the last frame image.", uri=True),
+            "prompt": _string_schema("Optional motion description."),
+            **_happywan_common(aspect_default="adaptive"),
+        },
+        "reference_to_video": {
+            "prompt": _string_schema(
+                "Describe the video. Cite references as Image1, Video1, Audio1 in the prompt."
+            ),
+            "images_list": _url_list_schema(
+                "Up to 10 reference image URLs (cited as Image1, Image2...).", HAPPYWAN_MAX_REFERENCE_IMAGES
+            ),
+            "videos_list": _url_list_schema(
+                "Up to 5 reference video URLs (cited as Video1...). Input-video seconds are also billed.",
+                HAPPYWAN_MAX_REFERENCE_VIDEOS,
+            ),
+            "audios_list": _url_list_schema(
+                "Up to 5 reference audio URLs (cited as Audio1...).", HAPPYWAN_MAX_REFERENCE_AUDIOS
+            ),
+            **_happywan_common(aspect_default="adaptive"),
+        },
+        "video_edit": {
+            "prompt": _string_schema("Describe the edits to apply to the source video."),
+            "video_url": _string_schema("Public URL of the source video.", uri=True),
+            **_happywan_common(aspect_default=None, duration=False),
+        },
+        "extend": {
+            "video_url": _string_schema("Public URL of the video to extend.", uri=True),
+            "prompt": _string_schema("Optional description of how the video should continue."),
+            **_happywan_common(aspect_default=None),
         },
     }
 
 
-_happywan_t2v = {
-    "prompt": _string_schema("Describe the video to generate (clips up to 45 seconds)."),
-    **_happywan_properties(),
+HAPPYWAN_MODES: dict[str, tuple[str, list[str], str]] = {
+    "text_to_video": ("text-to-video", ["prompt"], "Generate a {label} video (2-45 seconds) from a text prompt."),
+    "image_to_video": (
+        "image-to-video",
+        ["image_url"],
+        "Animate a first-frame image with {label} (optional last_image and prompt, 2-45 seconds).",
+    ),
+    "reference_to_video": (
+        "reference-to-video",
+        ["prompt"],
+        "Generate a {label} video guided by up to 10 images, 5 videos and 5 audio clips "
+        "(at least one required; cite them as Image1/Video1/Audio1 in the prompt).",
+    ),
+    "video_edit": ("video-edit", ["prompt", "video_url"], "Edit an existing video with {label} from a text instruction."),
+    "extend": ("extend", ["video_url"], "Extend an existing video with {label} (2-45 seconds, optional prompt)."),
 }
-_happywan_i2v = {
-    "prompt": _string_schema("Optional motion description for the source image."),
-    "images_list": _url_list_schema("The single source image URL to animate.", 1, minimum=1),
-    **_happywan_properties(),
+HAPPYWAN_TIERS = {"": ("HappyWan", "happywan", "HAPPYWAN"), "prime": ("HappyWan Prime", "happywan-prime", "HAPPYWAN_PRIME")}
+HAPPYWAN_ENV_SUFFIX = {
+    "text_to_video": "T2V",
+    "image_to_video": "I2V",
+    "reference_to_video": "R2V",
+    "video_edit": "EDIT",
+    "extend": "EXTEND",
 }
-_happywan_r2v = {
-    "prompt": _string_schema("Describe the video and how to use the references."),
-    "images_list": _url_list_schema("One to fifty reference URLs.", HAPPYWAN_MAX_REFERENCES, minimum=1),
-    **_happywan_properties(),
-}
+
+
+def _happywan_tool_name(tier: str, mode: str) -> str:
+    return f"happywan_{tier + '_' if tier else ''}{mode}"
+
+
+def _happywan_tools() -> list[dict[str, Any]]:
+    schemas = _happywan_schemas()
+    tools = []
+    for tier, (label, _, _) in HAPPYWAN_TIERS.items():
+        for mode, (_, required, desc) in HAPPYWAN_MODES.items():
+            tools.append(_tool(_happywan_tool_name(tier, mode), desc.format(label=label), schemas[mode], required))
+    return tools
+
+
 _wan_t2v = {
     "prompt": _string_schema("Describe the video to generate."),
     **_wan_properties(),
@@ -188,19 +263,7 @@ _horse_edit = {
 }
 
 TOOLS: list[dict[str, Any]] = [
-    _tool("happywan_text_to_video", "Generate a HappyWan video (up to 45 seconds) from a text prompt.", _happywan_t2v, ["prompt"]),
-    _tool(
-        "happywan_image_to_video",
-        "Animate one source image with HappyWan (up to 45 seconds). Supply the image in images_list.",
-        _happywan_i2v,
-        ["images_list"],
-    ),
-    _tool(
-        "happywan_reference_to_video",
-        "Generate a HappyWan video (up to 45 seconds) guided by up to 50 references.",
-        _happywan_r2v,
-        ["prompt", "images_list"],
-    ),
+    *_happywan_tools(),
     _tool("wan3_text_to_video", "Generate a Wan 3.0 video from a text prompt.", _wan_t2v, ["prompt"]),
     _tool("wan3_image_to_video", "Animate a starting image with Wan 3.0.", _wan_i2v, ["prompt", "image_url"]),
     _tool(
@@ -261,9 +324,13 @@ def _endpoint(env_name: str, default: str) -> str:
 
 
 ROUTES: dict[str, Route] = {
-    "happywan_text_to_video": Route(_endpoint("HAPPYWAN_T2V_ENDPOINT", "happywan-text-to-video")),
-    "happywan_image_to_video": Route(_endpoint("HAPPYWAN_I2V_ENDPOINT", "happywan-image-to-video")),
-    "happywan_reference_to_video": Route(_endpoint("HAPPYWAN_R2V_ENDPOINT", "happywan-reference-to-video")),
+    _happywan_tool_name(tier, mode): Route(
+        _endpoint(f"{env}_{HAPPYWAN_ENV_SUFFIX[mode]}_ENDPOINT", f"{slug}-{HAPPYWAN_MODES[mode][0]}")
+    )
+    for tier, (_, slug, env) in HAPPYWAN_TIERS.items()
+    for mode in HAPPYWAN_MODES
+}
+ROUTES |= {
     "wan3_text_to_video": Route(_endpoint("WAN3_T2V_ENDPOINT", "wan3.0-text-to-video")),
     "wan3_image_to_video": Route(_endpoint("WAN3_I2V_ENDPOINT", "wan3.0-image-to-video")),
     "wan3_reference_to_video": Route(_endpoint("WAN3_R2V_ENDPOINT", "wan3.0-reference-to-video")),
@@ -366,7 +433,18 @@ def build_request(tool_name: str, arguments: dict[str, Any]) -> tuple[str, dict[
         if properties[name].get("type") == "string" and not arguments[name].strip():
             raise ValueError(f"{name} is required")
 
+    if tool_name.startswith("happywan_") and tool_name != "happywan_get_result":
+        _validate_happywan(tool_name, arguments)
     return ROUTES[tool_name].endpoint, dict(arguments)
+
+
+def _validate_happywan(tool_name: str, arguments: dict[str, Any]) -> None:
+    duration = arguments.get("duration")
+    if duration is not None and duration != -1 and duration < HAPPYWAN_MIN_DURATION:
+        raise ValueError(f"duration must be -1 or between {HAPPYWAN_MIN_DURATION} and {HAPPYWAN_MAX_DURATION}")
+    if tool_name.endswith("_reference_to_video"):
+        if not any(arguments.get(k) for k in ("images_list", "videos_list", "audios_list")):
+            raise ValueError("Provide at least one of images_list, videos_list or audios_list")
 
 
 class MuApiClient:

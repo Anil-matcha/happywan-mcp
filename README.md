@@ -1,6 +1,6 @@
 # HappyWan 1.0 API (Happy-Wan 1.0 API) MCP Server
 
-> **HappyWan 1.0 API (also written Happy-Wan 1.0 API, HappyWan API or Happy Wan 1.0 API) is available now on MuAPI** with dedicated **HappyWan** text-to-video, image-to-video and reference-to-video endpoints (**up to 50 references, clips up to 45 seconds**), alongside the **Wan 3.0** and **HappyHorse 1.1** model families it builds on. Get a key at [muapi.ai/access-keys](https://muapi.ai/access-keys); see the [HappyWan API page](https://muapi.ai/happywan) and the [MuAPI MCP docs](https://muapi.ai/docs/mcp).
+> **HappyWan 1.0 API (also written Happy-Wan 1.0 API, HappyWan API or Happy Wan 1.0 API) is available now on MuAPI** with 10 dedicated **HappyWan** and **HappyWan Prime** endpoints (text-to-video, image-to-video, reference-to-video, video-edit and extend; **clips of 2-45 seconds, 480p/720p/1080p, up to 10 images + 5 videos + 5 audio references**), alongside the **Wan 3.0** and **HappyHorse 1.1** model families it builds on. Get a key at [muapi.ai/access-keys](https://muapi.ai/access-keys); see the [HappyWan API page](https://muapi.ai/happywan) and the [MuAPI MCP docs](https://muapi.ai/docs/mcp).
 
 [![Powered by MuAPI](https://img.shields.io/badge/Powered%20by-MuAPI-6366f1?style=flat-square)](https://muapi.ai)
 [![MCP compatible](https://img.shields.io/badge/MCP-compatible-green?style=flat-square)](https://modelcontextprotocol.io)
@@ -10,7 +10,7 @@ A focused MCP server for HappyWan, Wan 3.0 and HappyHorse 1.1 video workflows th
 
 ## Related Projects
 
-- [HappyWan 1.0 API (Happy-Wan 1.0 API) on MuAPI](https://muapi.ai/happywan) — HappyWan (up to 50 references, 45-second clips), Wan 3.0 and HappyHorse 1.1 text, image and reference to video.
+- [HappyWan 1.0 API (Happy-Wan 1.0 API) on MuAPI](https://muapi.ai/happywan) — HappyWan and HappyWan Prime (text, image and reference to video, video edit, extend; 2-45 second clips), plus Wan 3.0 and HappyHorse 1.1.
 - [HappyWan Spicy API](https://muapi.ai/happywan-spicy) — high-intensity Wan 3.0 Spicy tier.
 - [HappyWan-API](https://github.com/Anil-matcha/HappyWan-API) — Python client and cURL examples for text, image and reference to video.
 - [happywan-comfyui](https://github.com/Anil-matcha/happywan-comfyui) — HappyWan-API ComfyUI nodes.
@@ -20,9 +20,12 @@ A focused MCP server for HappyWan, Wan 3.0 and HappyHorse 1.1 video workflows th
 
 | Tool | Model / route | Purpose |
 | --- | --- | --- |
-| `happywan_text_to_video` | HappyWan · `happywan-text-to-video` | Generate clips up to 45 seconds from a prompt |
-| `happywan_image_to_video` | HappyWan · `happywan-image-to-video` | Animate one source image |
-| `happywan_reference_to_video` | HappyWan · `happywan-reference-to-video` | Guide generation with up to 50 references |
+| `happywan_text_to_video` | HappyWan · `happywan-text-to-video` | Generate 2-45 second clips from a prompt |
+| `happywan_image_to_video` | HappyWan · `happywan-image-to-video` | Animate a first-frame `image_url` (optional `last_image`, `prompt`) |
+| `happywan_reference_to_video` | HappyWan · `happywan-reference-to-video` | Guide generation with up to 10 `images_list`, 5 `videos_list`, 5 `audios_list` (cite as Image1/Video1/Audio1) |
+| `happywan_video_edit` | HappyWan · `happywan-video-edit` | Edit a `video_url` from a prompt |
+| `happywan_extend` | HappyWan · `happywan-extend` | Extend a `video_url` by 2-45 seconds (optional prompt) |
+| `happywan_prime_text_to_video` / `_image_to_video` / `_reference_to_video` / `_video_edit` / `_extend` | HappyWan Prime · `happywan-prime-*` | Same five modes on the Prime tier |
 | `wan3_text_to_video` | Wan 3.0 · `wan3.0-text-to-video` | Generate from a prompt |
 | `wan3_image_to_video` | Wan 3.0 · `wan3.0-image-to-video` | Animate a starting image, with optional end frame |
 | `wan3_reference_to_video` | Wan 3.0 · `wan3.0-reference-to-video` | Guide generation with image, video, and audio references |
@@ -32,7 +35,7 @@ A focused MCP server for HappyWan, Wan 3.0 and HappyHorse 1.1 video workflows th
 | `happyhorse_1_1_video_edit` | HappyHorse 1.1 · `happy-horse-1.1-video-edit` | Edit an existing video from an instruction |
 | `happywan_get_result` | MuAPI predictions | Fetch a request's status and output |
 
-Generation inputs use public media URLs. HappyWan reference-to-video accepts up to 50 references and all HappyWan tools accept durations up to 45 seconds. Wan 3.0 reference-to-video accepts up to 10 images, 5 videos, and 5 audio references. HappyHorse image-to-video takes exactly one image in `images_list`; its reference-to-video workflow accepts 1–9 images. HappyHorse video edits accept optional reference images and `audio_setting` (`auto` or `origin`).
+Generation inputs use public media URLs. HappyWan (standard and Prime, separate `happywan_prime_*` tools) accepts `resolution` (`480p`/`720p`/`1080p`, default `720p`) and `audio` (default true) on every tool; text-to-video, image-to-video, reference-to-video and extend take `duration` 2-45 seconds or `-1` to let the model choose (default 5), and generation modes take `aspect_ratio` (`adaptive`, `21:9`, `16:9`, `4:3`, `1:1`, `3:4`, `9:16`; default 16:9 for text, adaptive otherwise). HappyWan reference-to-video needs a prompt plus at least one of `images_list` (max 10), `videos_list` (max 5) or `audios_list` (max 5). Pricing per billed second: HappyWan $0.05/$0.10/$0.20 and Prime $0.075/$0.15/$0.30 at 480p/720p/1080p; edit, extend and reference-with-videos also bill input-video seconds; audio is free. Wan 3.0 reference-to-video accepts up to 10 images, 5 videos, and 5 audio references. HappyHorse image-to-video takes exactly one image in `images_list`; its reference-to-video workflow accepts 1–9 images. HappyHorse video edits accept optional reference images and `audio_setting` (`auto` or `origin`).
 
 ## Quick start
 
@@ -90,7 +93,7 @@ docker run --rm -p 8000:8000 -e MUAPI_API_KEY="$MUAPI_API_KEY" happywan-mcp
 | `MUAPI_POLL_INTERVAL` | `3` | Interval for `wait_until_done` polling |
 | `MUAPI_POLL_TIMEOUT` | `900` | Maximum wait for a terminal result |
 
-Each submit route can also be overridden for compatible MuAPI deployments: `HAPPYWAN_T2V_ENDPOINT`, `HAPPYWAN_I2V_ENDPOINT`, `HAPPYWAN_R2V_ENDPOINT`, `WAN3_T2V_ENDPOINT`, `WAN3_I2V_ENDPOINT`, `WAN3_R2V_ENDPOINT`, `HAPPYHORSE11_T2V_ENDPOINT`, `HAPPYHORSE11_I2V_ENDPOINT`, `HAPPYHORSE11_R2V_ENDPOINT`, and `HAPPYHORSE11_EDIT_ENDPOINT`.
+Each submit route can also be overridden for compatible MuAPI deployments: `HAPPYWAN_T2V_ENDPOINT`, `HAPPYWAN_I2V_ENDPOINT`, `HAPPYWAN_R2V_ENDPOINT`, `HAPPYWAN_EDIT_ENDPOINT`, `HAPPYWAN_EXTEND_ENDPOINT`, the same five prefixed `HAPPYWAN_PRIME_` (e.g. `HAPPYWAN_PRIME_T2V_ENDPOINT`), `WAN3_T2V_ENDPOINT`, `WAN3_I2V_ENDPOINT`, `WAN3_R2V_ENDPOINT`, `HAPPYHORSE11_T2V_ENDPOINT`, `HAPPYHORSE11_I2V_ENDPOINT`, `HAPPYHORSE11_R2V_ENDPOINT`, and `HAPPYHORSE11_EDIT_ENDPOINT`.
 
 ## Development
 

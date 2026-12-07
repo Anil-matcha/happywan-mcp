@@ -11,7 +11,7 @@
 
 ## Description
 
-Exposes HappyWan (up to 50 references, 45-second clips), Wan 3.0 and HappyHorse 1.1 text-to-video, image-to-video, reference-to-video, HappyHorse video editing, and result retrieval through MuAPI. Includes stdio MCP transport and an HTTP bridge with discovery, asynchronous tasks, prediction polling, and SSE status streaming.
+Exposes HappyWan and HappyWan Prime (text, image and reference to video, video edit and extend; 2-45 second clips; up to 10 image, 5 video and 5 audio references), Wan 3.0 and HappyHorse 1.1 text-to-video, image-to-video, reference-to-video, HappyHorse video editing, and result retrieval through MuAPI. Includes stdio MCP transport and an HTTP bridge with discovery, asynchronous tasks, prediction polling, and SSE status streaming.
 
 ## Setup
 
@@ -32,4 +32,4 @@ The stdio process reads `MUAPI_API_KEY` (or legacy `MUAPIAPP_API_KEY`) from its 
 
 ## Tool count
 
-Eight tools: three Wan 3.0 generation tools, three HappyHorse 1.1 generation tools, HappyHorse 1.1 video edit, and `happywan_get_result`.
+Twenty-one tools: ten HappyWan tools (five standard, five `happywan_prime_*`), three Wan 3.0 generation tools, three HappyHorse 1.1 generation tools, HappyHorse 1.1 video edit, and `happywan_get_result`.
