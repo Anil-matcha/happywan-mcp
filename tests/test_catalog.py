@@ -11,7 +11,7 @@ class HappyWanCatalogTests(unittest.TestCase):
             {
                 *{
                     f"happywan_{tier}{mode}"
-                    for tier in ("", "prime_")
+                    for tier in ("", "prime_", "spicy_")
                     for mode in ("text_to_video", "image_to_video", "reference_to_video", "video_edit", "extend")
                 },
                 "wan3_text_to_video",
@@ -26,7 +26,7 @@ class HappyWanCatalogTests(unittest.TestCase):
         )
 
     def test_happywan_routes_for_both_tiers(self):
-        for tier, slug in (("", "happywan"), ("prime_", "happywan-prime")):
+        for tier, slug in (("", "happywan"), ("prime_", "happywan-prime"), ("spicy_", "happywan-spicy")):
             for mode, suffix, args in (
                 ("text_to_video", "text-to-video", {"prompt": "x"}),
                 ("image_to_video", "image-to-video", {"image_url": "https://a.test/i.jpg"}),

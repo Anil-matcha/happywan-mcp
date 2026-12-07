@@ -198,7 +198,7 @@ HAPPYWAN_MODES: dict[str, tuple[str, list[str], str]] = {
     "video_edit": ("video-edit", ["prompt", "video_url"], "Edit an existing video with {label} from a text instruction."),
     "extend": ("extend", ["video_url"], "Extend an existing video with {label} (2-45 seconds, optional prompt)."),
 }
-HAPPYWAN_TIERS = {"": ("HappyWan", "happywan", "HAPPYWAN"), "prime": ("HappyWan Prime", "happywan-prime", "HAPPYWAN_PRIME")}
+HAPPYWAN_TIERS = {"": ("HappyWan", "happywan", "HAPPYWAN"), "prime": ("HappyWan Prime", "happywan-prime", "HAPPYWAN_PRIME"), "spicy": ("HappyWan Spicy", "happywan-spicy", "HAPPYWAN_SPICY")}
 HAPPYWAN_ENV_SUFFIX = {
     "text_to_video": "T2V",
     "image_to_video": "I2V",

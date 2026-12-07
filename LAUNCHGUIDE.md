@@ -32,4 +32,4 @@ The stdio process reads `MUAPI_API_KEY` (or legacy `MUAPIAPP_API_KEY`) from its 
 
 ## Tool count
 
-Twenty-one tools: ten HappyWan tools (five standard, five `happywan_prime_*`), three Wan 3.0 generation tools, three HappyHorse 1.1 generation tools, HappyHorse 1.1 video edit, and `happywan_get_result`.
+Twenty-six tools: fifteen HappyWan tools (five standard, five `happywan_prime_*`, five `happywan_spicy_*`), three Wan 3.0 generation tools, three HappyHorse 1.1 generation tools, HappyHorse 1.1 video edit, and `happywan_get_result`.
